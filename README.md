@@ -1,0 +1,1 @@
+# scanner-biglietti-pro-fiera
