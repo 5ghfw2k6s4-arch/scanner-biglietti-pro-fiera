@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14263d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Scanner Biglietti Pro: acquisizione e archivio locale di biglietti da visita">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>Scanner Biglietti Pro</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">SB</div><div><strong>Scanner Biglietti Pro</strong><small>Archivio locale · iPhone</small></div></div>
+  <span id="storageState" class="pill">Solo dispositivo</span>
+</header>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">ACQUISIZIONE CONTATTI</p><h1>Ogni contatto,<br>al posto giusto.</h1><p class="muted">Fotografa, riconosci, correggi e salva. I dati restano su questo dispositivo.</p></div>
+    <div class="heroIcon">▤</div>
+  </section>
+
+  <nav class="tabs" aria-label="Sezioni">
+    <button class="tab active" data-tab="scan">Scansiona</button>
+    <button class="tab" data-tab="queue">Da verificare <span id="queueCount">0</span></button>
+    <button class="tab" data-tab="archive">Archivio <span id="archiveCount">0</span></button>
+  </nav>
+
+  <section id="scan" class="panel active">
+    <div class="sectionHead"><div><h2>Nuovo biglietto</h2><p class="muted">Scegli una modalità di acquisizione.</p></div></div>
+    <div class="modeGrid">
+      <button class="modeCard selected" id="singleMode"><span class="modeIcon">▣</span><b>Singola</b><small>Controlla ogni biglietto subito</small></button>
+      <button class="modeCard" id="batchMode"><span class="modeIcon">▤</span><b>Rapida</b><small>Acquisisci più biglietti in sequenza</small></button>
+    </div>
+    <label class="uploadBox" for="cameraInput"><span class="cameraIcon">＋</span><b id="captureTitle">Fotografa un biglietto</b><small>Usa la fotocamera oppure scegli una foto già presente</small></label>
+    <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+    <div class="buttonRow">
+      <button class="btn secondary" id="pickButton">Scegli dalle Foto</button>
+      <button class="btn primary" id="startOcr" disabled>Leggi il biglietto</button>
+    </div>
+    <div id="previewWrap" class="previewWrap hidden"><img id="preview" alt="Anteprima biglietto"><button class="textButton" id="removePhoto">Rimuovi foto</button></div>
+    <div id="ocrStatus" class="status" role="status">OCR pronto quando selezioni una foto. La prima configurazione richiede Internet.</div>
+    <div class="privacyNote"><span>🔒</span><span><b>Privacy:</b> foto e contatti sono salvati localmente. L'AI online non è attivata in questa versione.</span></div>
+  </section>
+
+  <section id="queue" class="panel">
+    <div class="sectionHead"><div><h2>Da verificare</h2><p class="muted">I risultati della scansione rapida attendono la tua conferma.</p></div></div>
+    <div id="queueList" class="cards"></div>
+    <div id="queueEmpty" class="empty">Nessun biglietto in attesa.</div>
+  </section>
+
+  <section id="archive" class="panel">
+    <div class="sectionHead"><div><h2>Archivio contatti</h2><p class="muted">Ricerca, modifica ed esportazione.</p></div></div>
+    <input id="searchBox" class="search" placeholder="Cerca azienda, persona, email o telefono">
+    <div class="buttonRow exportRow">
+      <button class="btn secondary" id="exportJson">Backup JSON</button>
+      <button class="btn secondary" id="exportCsv">Esporta CSV</button>
+      <label class="btn secondary fileBtn">Importa JSON<input id="importJson" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <div id="archiveList" class="cards"></div>
+    <div id="archiveEmpty" class="empty">L'archivio è ancora vuoto.</div>
+  </section>
+</main>
+
+<dialog id="contactDialog">
+  <form method="dialog" id="contactForm">
+    <div class="dialogHead"><div><p class="eyebrow">SCHEDA CONTATTO</p><h2 id="formTitle">Verifica i dati</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+    <div id="formPhotoWrap" class="formPhotoWrap hidden"><img id="formPhoto" alt="Biglietto originale"></div>
+    <input type="hidden" id="contactId">
+    <div class="formGrid">
+      <label class="wide">Ragione sociale<input id="company" autocomplete="organization"></label>
+      <label>Referente<input id="person" autocomplete="name"></label>
+      <label>Ruolo<input id="role"></label>
+      <label>Email<input id="email" type="email" autocomplete="email"></label>
+      <label>Telefono<input id="phone" type="tel" autocomplete="tel"></label>
+      <label>Partita IVA<input id="vat"></label>
+      <label>Sito web<input id="website" type="url" placeholder="https://"></label>
+      <label class="wide">Indirizzo completo<input id="address" autocomplete="street-address"></label>
+      <label>Fatturato (€)<input id="revenue" inputmode="decimal" placeholder="Non stimato"></label>
+      <label>Priorità<select id="priority"><option value="3">★★★ Normale</option><option value="5">★★★★★ Alta</option><option value="4">★★★★ Interessante</option><option value="2">★★ Bassa</option><option value="1">★ Da ricontattare</option></select></label>
+      <label class="wide">Note<textarea id="notes" rows="3"></textarea></label>
+      <label class="wide">Testo OCR originale<textarea id="rawText" rows="4"></textarea></label>
+    </div>
+    <div class="dialogActions"><button type="button" class="btn secondary" id="cancelForm">Annulla</button><button type="submit" class="btn primary" id="saveContact">Salva contatto</button></div>
+  </form>
+</dialog>
+
+<footer>Scanner Biglietti Pro 2.0 · Dati conservati sul dispositivo</footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
